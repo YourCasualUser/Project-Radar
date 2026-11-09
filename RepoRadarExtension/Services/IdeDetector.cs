@@ -1,0 +1,45 @@
+﻿using RepoRadarExtension.Models;
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Text;
+
+namespace RepoRadarExtension.Services
+{
+    internal static class IdeDetector
+    {
+        public static Ide Detect(string folderPath)
+        {
+            Ide ides = Ide.None;
+
+            try
+            {
+                bool hasVsCode =
+                Directory.Exists(Path.Combine(folderPath, ".vscode")) ||
+                Directory.GetFiles(folderPath, "*.code-workspace").Length > 0;
+
+                bool hasVisualStudio =
+                    Directory.Exists(Path.Combine(folderPath, ".vs")) ||
+                    Directory.GetFiles(folderPath, "*.sln").Length > 0 ||
+                    Directory.GetFiles(folderPath, "*.slnx").Length > 0;
+
+                if (hasVsCode) ides |= Ide.VsCode;
+                if (hasVisualStudio) ides |= Ide.VisualStudio;
+            }
+            catch (UnauthorizedAccessException)
+            {
+
+            }
+            catch (IOException)
+            {
+
+            }
+            catch(Exception)
+            {
+
+            }
+
+            return ides;
+        }
+    }
+}
