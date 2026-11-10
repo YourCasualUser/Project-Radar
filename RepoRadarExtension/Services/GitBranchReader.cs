@@ -1,50 +1,50 @@
-﻿using System;
-using System.Collections.Generic;
+﻿using GitReader;
+using GitReader.Structures;
+using RepoRadarExtension.Models;
+using System;
 using System.IO;
-using System.Runtime.CompilerServices;
-using System.Text;
+using System.Threading.Tasks;
 
 namespace RepoRadarExtension.Services
 {
-    internal class GitBranchReader
+    internal static class GitBranchReader
     {
-        private const string RefPrefix = "ref: refs/heads/";
-        private const string GitDirPrefix = "gitdir";
-        private const string Unknown = "unknown";
-
-        public static string ReadBranch(string repoPath)
-        {
-            try
-            {
-                string? gitDir = ResolveGitDir(repoPath);
-                if (gitDir is null) return Unknown;
-
-                string head = File.ReadAllText(Path.Combine(gitDir, "HEAD")).Trim();
-
-                if (head.StartsWith(RefPrefix, StringComparison.Ordinal))
-                    return head[RefPrefix.Length..];
-
-                if (head.Length >= 7)
-                    return $"detached @ {head[..7]}";
-
-                return Unknown;
-            }
-            catch (IOException) { return Unknown; }
-            catch (UnauthorizedAccessException) { return Unknown; }
-        }
-
-        private static string? ResolveGitDir(string repoPath)
+        public static async Task<BranchInfo> ReadBranchAsync(string repoPath, bool includeStatus = false)
         {
             string dotGit = Path.Combine(repoPath, ".git");
+            if (!Directory.Exists(dotGit) && !File.Exists(dotGit))
+                return BranchInfo.Unknown;
 
-            if (Directory.Exists(dotGit)) return dotGit;
-            if (!File.Exists(dotGit)) return null;
+            try
+            {
+                using StructuredRepository repo = await Repository.Factory.OpenStructureAsync(repoPath);
 
-            string line = File.ReadAllText(dotGit).Trim();
-            if (!line.StartsWith(GitDirPrefix, StringComparison.Ordinal)) return null;
+                if (repo.Head is not { } head)
+                    return BranchInfo.Unknown;
 
-            string target = line[GitDirPrefix.Length..].Trim();
-            return Path.GetFullPath(target, repoPath);
+                Commit commit = await head.GetHeadCommitAsync();
+
+                int? changedFiles = null;
+                if (includeStatus)
+                {
+                    WorkingDirectoryStatus status = await repo.GetWorkingDirectoryStatusAsync();
+                    changedFiles = status.StagedFiles.Count + status.UnstagedFiles.Count + status.UntrackedFiles.Count;
+                }
+
+                return new BranchInfo(
+                    head.Name,
+                    commit.Hash.ToString()[..7],
+                    commit.Subject,
+                    commit.Committer.Date,
+                    changedFiles);
+            }
+            catch (Exception ex) when (ex is IOException
+                                          or UnauthorizedAccessException
+                                          or InvalidDataException
+                                          or InvalidOperationException)
+            {
+                return BranchInfo.Unknown;
+            }
         }
     }
 }
