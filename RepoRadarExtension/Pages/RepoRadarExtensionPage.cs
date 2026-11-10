@@ -4,6 +4,9 @@
 
 using Microsoft.CommandPalette.Extensions;
 using Microsoft.CommandPalette.Extensions.Toolkit;
+using System.Collections.Generic;
+using RepoRadarExtension.Services;
+using RepoRadarExtension.Models;
 
 namespace RepoRadarExtension;
 
@@ -21,5 +24,10 @@ internal sealed partial class RepoRadarExtensionPage : ListPage
         return [
             new ListItem(new NoOpCommand()) { Title = "TODO: Implement your extension here" }
         ];
+    }
+
+    private async IListItem[] ReadProjects()
+    {
+
     }
 }
