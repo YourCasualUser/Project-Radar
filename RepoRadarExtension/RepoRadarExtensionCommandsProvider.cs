@@ -14,7 +14,7 @@ public partial class RepoRadarExtensionCommandsProvider : CommandProvider
 
     public RepoRadarExtensionCommandsProvider()
     {
-        DisplayName = "Repo Radar";
+        DisplayName = "Get Repos";
         Icon = IconHelpers.FromRelativePath("Assets\\StoreLogo.png");
         _commands = [
             new CommandItem(new RepoRadarExtensionPage())

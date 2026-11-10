@@ -4,9 +4,12 @@
 
 using Microsoft.CommandPalette.Extensions;
 using Microsoft.CommandPalette.Extensions.Toolkit;
-using System.Collections.Generic;
-using RepoRadarExtension.Services;
 using RepoRadarExtension.Models;
+using RepoRadarExtension.Services;
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Threading.Tasks;
 
 namespace RepoRadarExtension;
 
@@ -21,13 +24,57 @@ internal sealed partial class RepoRadarExtensionPage : ListPage
 
     public override IListItem[] GetItems()
     {
-        return [
-            new ListItem(new NoOpCommand()) { Title = "TODO: Implement your extension here" }
-        ];
+        try
+        {
+            List<ProjectInfo> projects = ReadProjects().GetAwaiter().GetResult();
+
+            List<IListItem> items = new();
+            foreach (var project in projects)
+            {
+                items.Add(ToListItem(project));
+            }
+            return items.ToArray();
+        }
+        catch (Exception ex)
+        {
+            return [new ListItem(new NoOpCommand()) { Title = ex.Message }];
+        }
     }
 
-    private async IListItem[] ReadProjects()
+    private static async Task<List<ProjectInfo>> ReadProjects()
     {
+        string repoRoot = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "source", "repos", "0_Personal");
+        string[] repos = Directory.GetDirectories(repoRoot);
 
+        List<ProjectInfo> projects = new List<ProjectInfo>();
+
+        foreach (string repo in repos)
+        {
+            string name = Path.GetFileName(Path.TrimEndingDirectorySeparator(repo));
+            BranchInfo branch = await GitBranchReader.ReadBranchAsync(repo);
+            Ide ides = IdeDetector.Detect(repo);
+            projects.Add(new ProjectInfo(name, repo, branch, ides));
+        }
+        return projects;
+    }
+
+    private static ListItem ToListItem(ProjectInfo project)
+    {
+        List<Tag> tags = new List<Tag>();
+
+        tags.Add(new Tag(project.Branch.Branch));
+
+        if (project.Ides.HasFlag(Ide.VsCode))
+            tags.Add(new Tag("VS Code"));
+
+        if (project.Ides.HasFlag(Ide.VisualStudio))
+            tags.Add(new Tag("Visual Studio"));
+
+        return new ListItem(new NoOpCommand())
+        {
+            Title = project.Name,
+            Subtitle = project.Path,
+            Tags = tags.ToArray(),
+        };
     }
 }
