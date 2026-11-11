@@ -1,31 +1,25 @@
 name: Feature request
-description: Suggest a new feature or improvement for Repo Radar
-title: "<short imperative title>"
+description: Suggest a feature or improvement
+title: "<imperative title>"
 labels: ["enhancement"]
 body:
-  - type: markdown
-    attributes:
-      value: |
-        Thanks for the idea! Keep the title imperative and short, e.g. "Add an IDE filter to the list".
   - type: textarea
     id: summary
     attributes:
       label: Summary
-      description: What should Repo Radar do that it doesn't do today?
+      description: What should Repo Radar do?
     validations:
       required: true
   - type: textarea
     id: context
     attributes:
       label: Context
-      description: Why is this useful? What are you doing when you hit the gap?
-    validations:
-      required: true
+      description: Why? Skip if obvious.
   - type: textarea
     id: acceptance
     attributes:
       label: Acceptance criteria
-      description: How do we know it's done? One checkbox per condition.
+      description: One checkbox per condition.
       value: |
         - [ ]
         - [ ]
@@ -35,17 +29,16 @@ body:
     id: area
     attributes:
       label: Area
-      description: Which part of the extension does this touch?
       multiple: true
       options:
-        - Scanner (finding repos)
-        - Git (branch, status, commits)
-        - IDE (detecting / launching)
+        - Scanner
+        - Git
+        - IDE
         - Settings
-        - UI (pages, items, tags)
+        - UI
         - Other
   - type: textarea
     id: notes
     attributes:
       label: Notes
-      description: Open questions, alternatives, links, screenshots.
+      description: Open questions, links, screenshots.
