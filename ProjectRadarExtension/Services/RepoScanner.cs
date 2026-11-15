@@ -4,7 +4,7 @@ using System.IO;
 using System.Text;
 
 
-namespace RepoRadarExtension.Services
+namespace ProjectRadarExtension.Services
 {
     internal static class RepoScanner
     {

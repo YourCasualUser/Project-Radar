@@ -5,11 +5,11 @@
 using System.IO;
 using Microsoft.CommandPalette.Extensions.Toolkit;
 
-namespace RepoRadarExtension;
+namespace ProjectRadarExtension;
 
 internal sealed partial class SettingsManager : JsonSettingsManager
 {
-    private static readonly string _namespace = "RepoRadarExtension";
+    private static readonly string _namespace = "ProjectRadarExtension";
 
     private static string Namespaced(string propertyName) => $"{_namespace}.{propertyName}";
 
@@ -25,7 +25,7 @@ internal sealed partial class SettingsManager : JsonSettingsManager
 
     internal static string SettingsJsonPath()
     {
-        var directory = Utilities.BaseSettingsPath("RepoRadarExtension");
+        var directory = Utilities.BaseSettingsPath("ProjectRadarExtension");
         Directory.CreateDirectory(directory);
 
         return Path.Combine(directory, "settings.json");

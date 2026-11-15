@@ -1,10 +1,10 @@
-﻿using RepoRadarExtension.Models;
+﻿using ProjectRadarExtension.Models;
 using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Text;
 
-namespace RepoRadarExtension.Services
+namespace ProjectRadarExtension.Services
 {
     internal static class IdeDetector
     {

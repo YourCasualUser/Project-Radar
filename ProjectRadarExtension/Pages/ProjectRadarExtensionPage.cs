@@ -4,21 +4,21 @@
 
 using Microsoft.CommandPalette.Extensions;
 using Microsoft.CommandPalette.Extensions.Toolkit;
-using RepoRadarExtension.Models;
-using RepoRadarExtension.Services;
+using ProjectRadarExtension.Models;
+using ProjectRadarExtension.Services;
 using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Threading.Tasks;
 
-namespace RepoRadarExtension;
+namespace ProjectRadarExtension;
 
-internal sealed partial class RepoRadarExtensionPage : ListPage
+internal sealed partial class ProjectRadarExtensionPage : ListPage
 {
-    public RepoRadarExtensionPage()
+    public ProjectRadarExtensionPage()
     {
         Icon = IconHelpers.FromRelativePath("Assets\\StoreLogo.png");
-        Title = "Repo Radar";
+        Title = "Project Radar";
         Name = "Open";
     }
 

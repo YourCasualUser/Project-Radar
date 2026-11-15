@@ -1,10 +1,10 @@
 {
   "profiles": {
-    "RepoRadarExtension (Package)": {
+    "ProjectRadarExtension (Package)": {
       "commandName": "MsixPackage",
       "doNotLaunchApp": true
     },
-    "RepoRadarExtension (Unpackaged)": {
+    "ProjectRadarExtension (Unpackaged)": {
       "commandName": "Project"
     }
   }

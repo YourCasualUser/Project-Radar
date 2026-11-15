@@ -7,16 +7,16 @@ using System.Runtime.InteropServices;
 using System.Threading;
 using Microsoft.CommandPalette.Extensions;
 
-namespace RepoRadarExtension;
+namespace ProjectRadarExtension;
 
 [Guid("156205a9-225f-478d-b63d-b52d32384f0c")]
-public sealed partial class RepoRadarExtension : IExtension, IDisposable
+public sealed partial class ProjectRadarExtension : IExtension, IDisposable
 {
     private readonly ManualResetEvent _extensionDisposedEvent;
 
-    private readonly RepoRadarExtensionCommandsProvider _provider = new();
+    private readonly ProjectRadarExtensionCommandsProvider _provider = new();
 
-    public RepoRadarExtension(ManualResetEvent extensionDisposedEvent)
+    public ProjectRadarExtension(ManualResetEvent extensionDisposedEvent)
     {
         this._extensionDisposedEvent = extensionDisposedEvent;
     }

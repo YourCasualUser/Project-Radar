@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using System.Text;
 
-namespace RepoRadarExtension.Models
+namespace ProjectRadarExtension.Models
 {
     [Flags]
     internal enum Ide

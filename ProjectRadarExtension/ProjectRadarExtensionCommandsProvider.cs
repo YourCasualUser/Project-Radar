@@ -5,19 +5,19 @@
 using Microsoft.CommandPalette.Extensions;
 using Microsoft.CommandPalette.Extensions.Toolkit;
 
-namespace RepoRadarExtension;
+namespace ProjectRadarExtension;
 
-public partial class RepoRadarExtensionCommandsProvider : CommandProvider
+public partial class ProjectRadarExtensionCommandsProvider : CommandProvider
 {
     private readonly ICommandItem[] _commands;
     private readonly SettingsManager _settingsManager = new();
 
-    public RepoRadarExtensionCommandsProvider()
+    public ProjectRadarExtensionCommandsProvider()
     {
         DisplayName = "Get Repos";
         Icon = IconHelpers.FromRelativePath("Assets\\StoreLogo.png");
         _commands = [
-            new CommandItem(new RepoRadarExtensionPage())
+            new CommandItem(new ProjectRadarExtensionPage())
             {
                 Title = DisplayName,
                 MoreCommands = [new CommandContextItem(_settingsManager.Settings.SettingsPage)],

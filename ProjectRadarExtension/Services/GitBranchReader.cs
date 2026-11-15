@@ -1,11 +1,11 @@
 ﻿using GitReader;
 using GitReader.Structures;
-using RepoRadarExtension.Models;
+using ProjectRadarExtension.Models;
 using System;
 using System.IO;
 using System.Threading.Tasks;
 
-namespace RepoRadarExtension.Services
+namespace ProjectRadarExtension.Services
 {
     internal static class GitBranchReader
     {

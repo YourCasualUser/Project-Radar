@@ -1,6 +1,6 @@
 ﻿using System;
 
-namespace RepoRadarExtension.Models
+namespace ProjectRadarExtension.Models
 {
     internal sealed record BranchInfo(string? Branch, string? CommitHash, string? CommitSubject, DateTimeOffset? CommitDate, int? ChangedFiles)
     {
