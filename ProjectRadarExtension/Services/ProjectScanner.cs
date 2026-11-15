@@ -1,4 +1,5 @@
-﻿using System;
+﻿using ProjectRadarExtension.Config;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Text;
@@ -8,10 +9,6 @@ namespace ProjectRadarExtension.Services;
 
 internal static class ProjectScanner
 {
-    private static readonly HashSet<string> IgnoredFolders = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
-    {
-        "node_modules", "bin", "obj", ".vs"
-    };
 
     private static readonly HashSet<string> MarkerFiles = new(StringComparer.OrdinalIgnoreCase)
     {
@@ -48,7 +45,7 @@ internal static class ProjectScanner
             {
                 string folderName = Path.GetFileName(subDirectory);
 
-                if (IgnoredFolders.Contains(folderName)) continue;
+                if (IgnoredFolders.ProjectScanning.Contains(folderName)) continue;
 
                 Scan(subDirectory, depth + 1, maxDepth, projects);
             }

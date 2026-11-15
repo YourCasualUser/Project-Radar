@@ -11,9 +11,8 @@ internal static class IdeDetector
     public static Ide Detect(string directory)
     {
         Ide ides = Ide.None;
-
+        Search(directory, ides);
         return ides;
-
         /*
         try
         {
@@ -48,6 +47,14 @@ internal static class IdeDetector
 
     private static void Search(string directory, int depth, int maxDepth, Ide ides)
     {
+        try
+        {
 
+        }
+        catch (Exception ex) when (ex is UnauthorizedAccessException
+                                      or IOException)
+        {
+
+        }
     }
 }
