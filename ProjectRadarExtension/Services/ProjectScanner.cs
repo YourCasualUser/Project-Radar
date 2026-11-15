@@ -38,12 +38,13 @@ internal static class ProjectScanner
 
         try
         {
-            if (IsProjectRoot(directory)) {
+            if (IsProjectRoot(directory))
+            {
                 projects.Add(directory);
                 return;
             }
 
-            foreach(string subDirectory in Directory.EnumerateDirectories(directory))
+            foreach (string subDirectory in Directory.EnumerateDirectories(directory))
             {
                 string folderName = Path.GetFileName(subDirectory);
 
