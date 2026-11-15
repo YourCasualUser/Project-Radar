@@ -29,7 +29,7 @@ namespace RepoRadarExtension.Services
                 {
                     WorkingDirectoryStatus status = await repo.GetWorkingDirectoryStatusAsync();
                     changedFiles = status.StagedFiles.Count + status.UnstagedFiles.Count + status.UntrackedFiles.Count;
-                }
+                } 
 
                 return new BranchInfo(
                     head.Name,

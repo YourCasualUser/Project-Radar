@@ -43,7 +43,7 @@ internal sealed partial class RepoRadarExtensionPage : ListPage
 
     private static async Task<List<ProjectInfo>> ReadProjects()
     {
-        string repoRoot = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "source", "repos", "0_Personal");
+        string repoRoot = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "source", "repos");
         string[] repos = Directory.GetDirectories(repoRoot);
 
         List<ProjectInfo> projects = new List<ProjectInfo>();
