@@ -2,8 +2,9 @@
 // The Microsoft Corporation licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for more information.
 
-using System.IO;
 using Microsoft.CommandPalette.Extensions.Toolkit;
+using System.Collections.Generic;
+using System.IO;
 
 namespace ProjectRadarExtension;
 
@@ -23,6 +24,15 @@ internal sealed partial class SettingsManager : JsonSettingsManager
     // TODO: Add accessors for each setting. For example:
     // public bool MyToggle => _myToggle.Value;
 
+    private static readonly List<ChoiceSetSetting.Choice> _depthChoices =
+    [
+        new("2", "2"),
+        new("3", "3"),
+        new("4", "4"),
+        new("5", "5"),
+        new("6", "6"),
+    ];
+
     internal static string SettingsJsonPath()
     {
         var directory = Utilities.BaseSettingsPath("ProjectRadarExtension");
@@ -39,6 +49,8 @@ internal sealed partial class SettingsManager : JsonSettingsManager
         // Settings.Add(_myToggle);
 
         // Load settings from file upon initialization
+
+        //Settings.Add(_depthChoices);
         LoadSettings();
 
         Settings.SettingsChanged += (_, _) => SaveSettings();

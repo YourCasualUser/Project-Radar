@@ -8,10 +8,13 @@ namespace ProjectRadarExtension.Services
 {
     internal static class IdeDetector
     {
-        public static Ide Detect(string folderPath)
+        public static Ide Detect(string directory)
         {
             Ide ides = Ide.None;
+            
+            return ides;
 
+            /*
             try
             {
                 bool hasVsCode =
@@ -40,6 +43,12 @@ namespace ProjectRadarExtension.Services
             }
 
             return ides;
+            */
+        }
+
+        private static void Search(string directory, int depth, int maxDepth, Ide ides)
+        {
+            
         }
     }
 }
