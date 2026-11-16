@@ -1,0 +1,11 @@
+{
+  "profiles": {
+    "ProjectRadarExtension (Package)": {
+      "commandName": "MsixPackage",
+      "doNotLaunchApp": true
+    },
+    "ProjectRadarExtension (Unpackaged)": {
+      "commandName": "Project"
+    }
+  }
+}

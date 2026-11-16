@@ -28,7 +28,7 @@ body:
   - type: input
     id: version
     attributes:
-      label: Repo Radar version or commit
+      label: Project Radar version or commit
       placeholder: main @ a1b2c3d
     validations:
       required: true
