@@ -29,15 +29,14 @@ internal static class IdeDetector
             foreach (string subDirectory in Directory.EnumerateDirectories(directory))
             {
                 string folderName = Path.GetFileName(subDirectory);
-                if (IgnoredFolders.IdeDetector.Contains(folderName)) continue;
+                if (folderName.StartsWith('.') || IgnoredFolders.IdeDetector.Contains(folderName)) continue;
 
-                ides |= Search(directory, depth + 1, maxDepth);
+                ides |= Search(subDirectory, depth + 1, maxDepth);
             }
 
             return ides;
         }
-        catch (Exception ex) when (ex is UnauthorizedAccessException
-                                      or IOException)
+        catch (Exception ex) when (ex is UnauthorizedAccessException or IOException)
         {
             return ides;
         }
@@ -45,15 +44,22 @@ internal static class IdeDetector
 
     private static Ide MatchMarker(string directory)
     {
-        HashSet<string> folderNames = new HashSet<string>(Directory.EnumerateDirectories(directory).Select(d => Path.GetFileName(d)), StringComparer.OrdinalIgnoreCase);
-        HashSet<string> fileExtensions = new HashSet<string>(Directory.EnumerateDirectories(directory).Select(f => Path.GetExtension(f)), StringComparer.OrdinalIgnoreCase);
 
         Ide found = Ide.None;
-
-        foreach (IdeMarker marker in IdeMarkers.All)
+        try
         {
-            if (marker.Folders.Any(folderNames.Contains) || marker.Extensions.Any(fileExtensions.Contains)) found |= marker.ide;
+            HashSet<string> folderNames = new HashSet<string>(Directory.EnumerateDirectories(directory).Select(d => Path.GetFileName(d)), StringComparer.OrdinalIgnoreCase);
+            HashSet<string> fileExtensions = new HashSet<string>(Directory.EnumerateFiles(directory).Select(f => Path.GetExtension(f)), StringComparer.OrdinalIgnoreCase);
+
+            foreach (IdeMarker marker in IdeMarkers.All)
+            {
+                if (marker.Folders.Any(folderNames.Contains) || marker.Extensions.Any(fileExtensions.Contains)) found |= marker.Ide;
+            }
+            return found;
         }
-        return found;
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            return found;
+        }
     }
 }
