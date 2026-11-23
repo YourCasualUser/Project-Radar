@@ -44,6 +44,7 @@ internal sealed partial class ProjectRadarExtensionPage : ListPage
 
     private static async Task<List<ProjectInfo>> ReadProjects()
     {
+        // TODO: add configurable setting to change path to search projects.
         string repoRoot = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "source", "repos");
         List<string> repos = ProjectScanner.ScanForProjects(repoRoot);
 
