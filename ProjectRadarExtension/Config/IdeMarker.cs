@@ -2,7 +2,7 @@
 
 namespace ProjectRadarExtension.Config;
 
-internal sealed record class IdeMarker(Ide ide, string[] Folders, string[] Extensions, string ShortName, string FullName);
+internal sealed record class IdeMarker(Ide Ide, string[] Folders, string[] Extensions, string ShortName, string FullName);
 
 internal static class IdeMarkers
 {
