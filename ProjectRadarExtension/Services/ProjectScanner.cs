@@ -2,7 +2,6 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
-using System.Text;
 
 
 namespace ProjectRadarExtension.Services;
@@ -45,17 +44,19 @@ internal static class ProjectScanner
             {
                 string folderName = Path.GetFileName(subDirectory);
 
-                if (IgnoredFolders.ProjectScanning.Contains(folderName)) continue;
+                if (SkipForScanning(folderName)) continue;
 
                 Scan(subDirectory, depth + 1, maxDepth, projects);
             }
         }
         catch (Exception ex) when (ex is UnauthorizedAccessException or IOException)
         {
-
+            return;
         }
     }
 
+
+    private static bool SkipForScanning(string folderName) => folderName.StartsWith('.') || IgnoredFolders.ProjectScanning.Contains(folderName);
     private static bool IsProjectRoot(string directory)
     {
         if (IsGitProject(directory)) return true;

@@ -1,60 +1,65 @@
-﻿using ProjectRadarExtension.Models;
+﻿using ProjectRadarExtension.Config;
+using ProjectRadarExtension.Models;
 using System;
 using System.Collections.Generic;
 using System.IO;
-using System.Text;
+using System.Linq;
 
 namespace ProjectRadarExtension.Services;
 
 internal static class IdeDetector
 {
-    public static Ide Detect(string directory)
+    public static Ide DetectHere(string directory) => MatchMarker(directory);
+
+    public static Ide Detect(string directory, int maxDepth = 2)
     {
-        Ide ides = Ide.None;
-        Search(directory, ides);
-        return ides;
-        /*
-        try
-        {
-            bool hasVsCode =
-            Directory.Exists(Path.Combine(folderPath, ".vscode")) ||
-            Directory.GetFiles(folderPath, "*.code-workspace").Length > 0;
-
-            bool hasVisualStudio =
-                Directory.Exists(Path.Combine(folderPath, ".vs")) ||
-                Directory.GetFiles(folderPath, "*.sln").Length > 0 ||
-                Directory.GetFiles(folderPath, "*.slnx").Length > 0;
-
-            if (hasVsCode) ides |= Ide.VsCode;
-            if (hasVisualStudio) ides |= Ide.VisualStudio;
-        }
-        catch (UnauthorizedAccessException)
-        {
-
-        }
-        catch (IOException)
-        {
-
-        }
-        catch(Exception)
-        {
-
-        }
-
-        return ides;
-        */
+        return Search(directory, 0, maxDepth);
     }
 
-    private static void Search(string directory, int depth, int maxDepth, Ide ides)
+
+    private static Ide Search(string directory, int depth, int maxDepth)
     {
+        Ide ides = Ide.None;
+        if (depth > maxDepth) return ides;
+
         try
         {
+            ides = MatchMarker(directory);
 
+            foreach (string subDirectory in Directory.EnumerateDirectories(directory))
+            {
+                string folderName = Path.GetFileName(subDirectory);
+                if (folderName.StartsWith('.') || IgnoredFolders.IdeDetector.Contains(folderName)) continue;
+
+                ides |= Search(subDirectory, depth + 1, maxDepth);
+            }
+
+            return ides;
         }
-        catch (Exception ex) when (ex is UnauthorizedAccessException
-                                      or IOException)
+        catch (Exception ex) when (ex is UnauthorizedAccessException or IOException)
         {
+            return ides;
+        }
+    }
 
+    private static Ide MatchMarker(string directory)
+    {
+
+        Ide found = Ide.None;
+        try
+        {
+            HashSet<string> folderNames = new HashSet<string>(Directory.EnumerateDirectories(directory).Select(d => Path.GetFileName(d)), StringComparer.OrdinalIgnoreCase);
+            HashSet<string> fileExtensions = new HashSet<string>(Directory.EnumerateFiles(directory).Select(f => Path.GetExtension(f)), StringComparer.OrdinalIgnoreCase);
+
+            foreach (IdeMarker marker in IdeMarkers.All)
+            {
+                if (marker.Folders.Any(folderNames.Contains) || marker.Extensions.Any(fileExtensions.Contains)) found |= marker.Ide;
+            }
+            return found;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            return found;
         }
     }
 }

@@ -4,6 +4,7 @@
 
 using Microsoft.CommandPalette.Extensions;
 using Microsoft.CommandPalette.Extensions.Toolkit;
+using ProjectRadarExtension.Config;
 using ProjectRadarExtension.Models;
 using ProjectRadarExtension.Services;
 using System;
@@ -44,6 +45,7 @@ internal sealed partial class ProjectRadarExtensionPage : ListPage
 
     private static async Task<List<ProjectInfo>> ReadProjects()
     {
+        // TODO: add configurable setting to change path to search projects.
         string repoRoot = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "source", "repos");
         List<string> repos = ProjectScanner.ScanForProjects(repoRoot);
 
@@ -62,20 +64,14 @@ internal sealed partial class ProjectRadarExtensionPage : ListPage
     private static ListItem ToListItem(ProjectInfo project)
     {
         List<Tag> tags = new List<Tag>();
-
-
-        if (project.Ides.HasFlag(Ide.VsCode))
-            tags.Add(new Tag("VSC"));
-
-        if (project.Ides.HasFlag(Ide.VisualStudio))
-            tags.Add(new Tag("VS"));
+        List<string> ideNames = new List<string>();
 
         List<IDetailsElement> metadata =
         [
             new DetailsElement()
             {
                 Key = "IDE",
-                Data = new DetailsLink() { Text = project.Ides.ToString() }
+                Data = new DetailsLink() { Text = ideNames.Count == 0 ? "None detected" : string.Join(", ", ideNames) }
             },
         ];
 
@@ -107,6 +103,13 @@ internal sealed partial class ProjectRadarExtensionPage : ListPage
                     Data = new DetailsLink() { Text = changed == 0 ? "No Changes" : $"{changed} changed files" }
                 });
         }
+        foreach (IdeMarker marker in IdeMarkers.All)
+        {
+            if (!project.Ides.HasFlag(marker.Ide)) continue;
+            tags.Add(new Tag(marker.ShortName) { Background = marker.BackgroundColor});
+            ideNames.Add(marker.FullName);
+        }
+
 
         return new ListItem(new NoOpCommand())
         {
