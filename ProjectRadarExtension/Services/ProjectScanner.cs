@@ -2,7 +2,6 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
-using System.Text;
 
 
 namespace ProjectRadarExtension.Services;
@@ -45,7 +44,7 @@ internal static class ProjectScanner
             {
                 string folderName = Path.GetFileName(subDirectory);
 
-                if (IgnoredFolders.ProjectScanning.Contains(folderName) ||) continue;
+                if (SkipForScanning(folderName)) continue;
 
                 Scan(subDirectory, depth + 1, maxDepth, projects);
             }
