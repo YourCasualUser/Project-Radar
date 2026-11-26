@@ -1,6 +1,6 @@
 name: Feature request
 description: Suggest a feature or improvement
-title: "<imperative title>"
+title: "feat(<scope>): "
 labels: ["enhancement"]
 body:
   - type: textarea
@@ -34,8 +34,10 @@ body:
         - Scanner
         - Git
         - IDE
+        - Commands
         - Settings
         - UI
+        - Docs
         - Other
   - type: textarea
     id: notes

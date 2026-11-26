@@ -1,0 +1,50 @@
+name: Task
+description: Docs, performance, tests, refactors and other non-feature work
+title: "chore(<scope>): "
+labels: ["chore"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Swap `chore` in the title for `docs`, `perf`, `test` or `refactor` when it fits better.
+  - type: textarea
+    id: summary
+    attributes:
+      label: Summary
+      description: What needs doing?
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Context
+      description: Why? Skip if obvious.
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: One checkbox per condition.
+      value: |
+        - [ ]
+        - [ ]
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      multiple: true
+      options:
+        - Scanner
+        - Git
+        - IDE
+        - Commands
+        - Settings
+        - UI
+        - Docs
+        - Other
+  - type: textarea
+    id: notes
+    attributes:
+      label: Notes
+      description: Open questions, links, screenshots.
