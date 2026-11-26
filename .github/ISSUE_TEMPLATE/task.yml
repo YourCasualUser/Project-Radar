@@ -29,20 +29,6 @@ body:
         - [ ]
     validations:
       required: true
-  - type: dropdown
-    id: area
-    attributes:
-      label: Area
-      multiple: true
-      options:
-        - Scanner
-        - Git
-        - IDE
-        - Commands
-        - Settings
-        - UI
-        - Docs
-        - Other
   - type: textarea
     id: notes
     attributes:
