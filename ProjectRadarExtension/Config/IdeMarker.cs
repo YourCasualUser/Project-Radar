@@ -1,6 +1,7 @@
 ﻿using Microsoft.CommandPalette.Extensions;
-using static Microsoft.CommandPalette.Extensions.Toolkit.ColorHelpers;
 using ProjectRadarExtension.Models;
+using System.Linq;
+using static Microsoft.CommandPalette.Extensions.Toolkit.ColorHelpers;
 
 namespace ProjectRadarExtension.Config;
 
@@ -16,4 +17,5 @@ internal static class IdeMarkers
         new(Ide.Cursor, [".cursor"], [], "Cursor", "Cursor", FromRgb(30, 30, 30)),
         new(Ide.Godot, [".godot"], [".godot"], "Godot", "Godot", FromRgb(71, 140, 191)),
     ];
+    public static IdeMarker Get(Ide ide) => All.First(m => m.Ide == ide);
 }

@@ -9,9 +9,9 @@ namespace ProjectRadarExtension.Services;
 
 internal static class IdeDetector
 {
+    public const int MaxDepth = 2;
     public static Ide DetectHere(string directory) => MatchMarker(directory);
-
-    public static Ide Detect(string directory, int maxDepth = 2)
+    public static Ide Detect(string directory, int maxDepth = MaxDepth)
     {
         return Search(directory, 0, maxDepth);
     }
