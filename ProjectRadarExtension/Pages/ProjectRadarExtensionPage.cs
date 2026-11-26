@@ -4,14 +4,18 @@
 
 using Microsoft.CommandPalette.Extensions;
 using Microsoft.CommandPalette.Extensions.Toolkit;
+using ProjectRadarExtension.Commands;
 using ProjectRadarExtension.Config;
 using ProjectRadarExtension.Models;
 using ProjectRadarExtension.Services;
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Threading.Tasks;
-using static System.Runtime.InteropServices.JavaScript.JSType;
+using Windows.Media.SpeechRecognition;
+using Windows.Storage.Provider;
+using static Microsoft.CommandPalette.Extensions.Toolkit.ColorHelpers;
 
 namespace ProjectRadarExtension;
 
@@ -48,7 +52,6 @@ internal sealed partial class ProjectRadarExtensionPage : ListPage
         // TODO: add configurable setting to change path to search projects.
         string repoRoot = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "source", "repos");
         List<string> repos = ProjectScanner.ScanForProjects(repoRoot);
-
         List<ProjectInfo> projects = new List<ProjectInfo>();
 
         foreach (string repo in repos)
@@ -65,19 +68,15 @@ internal sealed partial class ProjectRadarExtensionPage : ListPage
     {
         List<Tag> tags = new List<Tag>();
         List<string> ideNames = new List<string>();
-
-        List<IDetailsElement> metadata =
-        [
-            new DetailsElement()
-            {
-                Key = "IDE",
-                Data = new DetailsLink() { Text = ideNames.Count == 0 ? "None detected" : string.Join(", ", ideNames) }
-            },
-        ];
+        List<IDetailsElement> metadata = new List<IDetailsElement>();
+        List<CommandContextItem> commands = new List<CommandContextItem>();
 
         if (project.Branch is { Branch: { } branch } git)
         {
-            tags.Add(new Tag(branch));
+            Tag branchTag = new Tag(branch);
+            if (branch is "master" or "main") branchTag.Background = FromRgb(35, 134, 54);
+
+            tags.Add(branchTag);
 
             metadata.Add(new DetailsElement() { Key = "Git", Data = new DetailsSeparator() });
             metadata.Add(new DetailsElement() { Key = "Branch", Data = new DetailsLink() { Text = branch } });
@@ -103,15 +102,26 @@ internal sealed partial class ProjectRadarExtensionPage : ListPage
                     Data = new DetailsLink() { Text = changed == 0 ? "No Changes" : $"{changed} changed files" }
                 });
         }
+
         foreach (IdeMarker marker in IdeMarkers.All)
         {
             if (!project.Ides.HasFlag(marker.Ide)) continue;
             tags.Add(new Tag(marker.ShortName) { Background = marker.BackgroundColor});
             ideNames.Add(marker.FullName);
+
+            commands.Add(new CommandContextItem(new OpenInIDECommand(project.Path, marker)));
         }
 
+        metadata.Insert(0, new DetailsElement()
+        {
+            Key = "IDE",
+            Data = new DetailsLink() { Text = ideNames.Count == 0 ? "None detected" : string.Join(", ", ideNames) }
+        });
 
-        return new ListItem(new NoOpCommand())
+        OpenUrlCommand openFolder = new OpenUrlCommand(project.Path);
+        ICommand primary = commands.FirstOrDefault()?.Command ?? openFolder;
+
+        return new ListItem(primary)
         {
             Title = project.Name,
             Subtitle = project.Path,
@@ -120,7 +130,12 @@ internal sealed partial class ProjectRadarExtensionPage : ListPage
             {
                 Title = project.Name,
                 Metadata = metadata.ToArray(),
-            }
+            },
+            MoreCommands = [
+                new CommandContextItem(openFolder) { Title = "Open Project Folder" },
+                ..commands
+            ]
         };
     }
 }
+ 
