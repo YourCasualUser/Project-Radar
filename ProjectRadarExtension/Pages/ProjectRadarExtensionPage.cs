@@ -11,7 +11,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Threading.Tasks;
-using static System.Runtime.InteropServices.JavaScript.JSType;
+using static Microsoft.CommandPalette.Extensions.Toolkit.ColorHelpers;
 
 namespace ProjectRadarExtension;
 
@@ -65,19 +65,14 @@ internal sealed partial class ProjectRadarExtensionPage : ListPage
     {
         List<Tag> tags = new List<Tag>();
         List<string> ideNames = new List<string>();
-
-        List<IDetailsElement> metadata =
-        [
-            new DetailsElement()
-            {
-                Key = "IDE",
-                Data = new DetailsLink() { Text = ideNames.Count == 0 ? "None detected" : string.Join(", ", ideNames) }
-            },
-        ];
+        List<IDetailsElement> metadata = new List<IDetailsElement>();
 
         if (project.Branch is { Branch: { } branch } git)
         {
-            tags.Add(new Tag(branch));
+            Tag branchTag = new Tag(branch);
+            if (branch is "master" or "main") branchTag.Background = FromRgb(35, 134, 54);
+
+            tags.Add(branchTag);
 
             metadata.Add(new DetailsElement() { Key = "Git", Data = new DetailsSeparator() });
             metadata.Add(new DetailsElement() { Key = "Branch", Data = new DetailsLink() { Text = branch } });
@@ -103,12 +98,19 @@ internal sealed partial class ProjectRadarExtensionPage : ListPage
                     Data = new DetailsLink() { Text = changed == 0 ? "No Changes" : $"{changed} changed files" }
                 });
         }
+
         foreach (IdeMarker marker in IdeMarkers.All)
         {
             if (!project.Ides.HasFlag(marker.Ide)) continue;
             tags.Add(new Tag(marker.ShortName) { Background = marker.BackgroundColor});
             ideNames.Add(marker.FullName);
         }
+
+        metadata.Insert(0, new DetailsElement()
+        {
+            Key = "IDE",
+            Data = new DetailsLink() { Text = ideNames.Count == 0 ? "None detected" : string.Join(", ", ideNames) }
+        });
 
 
         return new ListItem(new NoOpCommand())
