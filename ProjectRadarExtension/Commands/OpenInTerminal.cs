@@ -11,6 +11,7 @@ internal sealed partial class OpenInTerminal : InvokableCommand
     {
         _projectPath = projectPath;
         Name = "Open in Terminal";
+        Icon = new IconInfo("\uE756");
     }
     public override CommandResult Invoke()
     {
