@@ -10,6 +10,7 @@ internal sealed partial class OpenInTerminal : InvokableCommand
     public OpenInTerminal(string projectPath)
     {
         _projectPath = projectPath;
+        Name = "Open in Terminal";
     }
     public override CommandResult Invoke()
     {
