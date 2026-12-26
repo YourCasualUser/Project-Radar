@@ -133,7 +133,7 @@ internal sealed partial class ProjectRadarExtensionPage : ListPage
                 Metadata = metadata.ToArray(),
             },
             MoreCommands = [
-                ..hasIde ? [new CommandContextItem(openFolder)  { Title = "Open Project Folder"  }] : Array.Empty<CommandContextItem>(), 
+                ..hasIde ? [new CommandContextItem(openFolder)  { Title = "Open Project Folder", Icon = new IconInfo("\uEC50")  }] : Array.Empty<CommandContextItem>(), 
                 new CommandContextItem(new OpenInTerminal(project.Path)),
                 ..commands.Skip(1)
             ]
