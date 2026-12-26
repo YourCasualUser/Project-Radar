@@ -1,6 +1,7 @@
 name: Task
 description: Docs, performance, tests, refactors and other non-feature work
 title: "chore(<scope>): "
+type: Task
 body:
   - type: markdown
     attributes:
