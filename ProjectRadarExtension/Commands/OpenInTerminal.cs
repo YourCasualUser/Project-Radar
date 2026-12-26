@@ -1,5 +1,4 @@
-﻿using Microsoft.CommandPalette.Extensions;
-using Microsoft.CommandPalette.Extensions.Toolkit;
+﻿using Microsoft.CommandPalette.Extensions.Toolkit;
 
 namespace ProjectRadarExtension.Commands;
 
@@ -15,12 +14,10 @@ internal sealed partial class OpenInTerminal : InvokableCommand
     }
     public override CommandResult Invoke()
     {
-        if (!ShellHelpers.OpenInShell("pwsh.exe", "-NoExit", _projectPath))
-        {
-            ShellHelpers.OpenInShell("powershell.exe", "-NoExit", _projectPath);
-        }
-        return CommandResult.Dismiss();
+        bool opened = ShellHelpers.OpenInShell("pwsh.exe", "-NoExit", _projectPath)
+             || ShellHelpers.OpenInShell("powershell.exe", "-NoExit", _projectPath)
+             || ShellHelpers.OpenInShell("cmd.exe", "/K", _projectPath);
+
+        return opened ? CommandResult.Dismiss() : CommandResult.ShowToast("Couldn't open a terminal");
     }
-
-
 }
