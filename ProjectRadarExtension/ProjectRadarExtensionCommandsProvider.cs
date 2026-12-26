@@ -14,7 +14,7 @@ public partial class ProjectRadarExtensionCommandsProvider : CommandProvider
 
     public ProjectRadarExtensionCommandsProvider()
     {
-        DisplayName = "Get Repos";
+        DisplayName = "List All Projects";
         Icon = IconHelpers.FromRelativePath("Assets\\StoreLogo.png");
         _commands = [
             new CommandItem(new ProjectRadarExtensionPage())

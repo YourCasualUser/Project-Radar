@@ -119,7 +119,8 @@ internal sealed partial class ProjectRadarExtensionPage : ListPage
         });
 
         OpenUrlCommand openFolder = new OpenUrlCommand(project.Path);
-        ICommand primary = commands.FirstOrDefault()?.Command ?? openFolder;
+        bool hasIde = commands.Count > 0;
+        ICommand primary = hasIde ? commands[0].Command : openFolder;
 
         return new ListItem(primary)
         {
@@ -132,8 +133,9 @@ internal sealed partial class ProjectRadarExtensionPage : ListPage
                 Metadata = metadata.ToArray(),
             },
             MoreCommands = [
-                new CommandContextItem(openFolder) { Title = "Open Project Folder" },
-                ..commands
+                ..hasIde ? [new CommandContextItem(openFolder)  { Title = "Open Project Folder", Icon = new IconInfo("\uEC50")  }] : Array.Empty<CommandContextItem>(), 
+                new CommandContextItem(new OpenInTerminal(project.Path)),
+                ..commands.Skip(1)
             ]
         };
     }
