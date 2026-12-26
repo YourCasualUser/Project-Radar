@@ -1,0 +1,42 @@
+name: Label task
+
+on:
+  issues:
+    types: [opened, edited]
+
+permissions:
+  issues: write
+
+jobs:
+  label:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const types = ['chore', 'docs', 'perf', 'test', 'refactor', 'ci'];
+            const { title, labels } = context.payload.issue;
+
+            // Conventional prefix: type, optional (scope), optional !, then a colon.
+            const match = title.match(/^(\w+)(\([^)]*\))?!?:/);
+            const type = match?.[1].toLowerCase();
+            if (!types.includes(type)) return;
+
+            const current = labels.map(l => l.name);
+
+            // Drop a type label left over from an earlier title, e.g. chore -> docs.
+            for (const old of current.filter(n => types.includes(n) && n !== type)) {
+              await github.rest.issues.removeLabel({
+                ...context.repo,
+                issue_number: context.issue.number,
+                name: old,
+              });
+            }
+
+            if (!current.includes(type)) {
+              await github.rest.issues.addLabels({
+                ...context.repo,
+                issue_number: context.issue.number,
+                labels: [type],
+              });
+            }
