@@ -12,7 +12,7 @@ internal static class ProjectScanner
     private static readonly HashSet<string> MarkerFiles = new(StringComparer.OrdinalIgnoreCase)
     {
         "package.json", "Cargo.toml", "go.mod", "pyproject.toml", "requirements.txt",
-        "pom.xml", "build.gradle", "build.gradle.kts", "CMakeLists.txt", "composer.json", "Gemfile"
+        "pom.xml", "build.gradle", "build.gradle.kts", "CMakeLists.txt", "composer.json", "Gemfile", "project.godot"
     };
 
     private static readonly HashSet<string> MarkerExtensions = new(StringComparer.OrdinalIgnoreCase)
