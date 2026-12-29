@@ -13,58 +13,91 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
-using Windows.Media.SpeechRecognition;
-using Windows.Storage.Provider;
+using Windows.System;
 using static Microsoft.CommandPalette.Extensions.Toolkit.ColorHelpers;
 
 namespace ProjectRadarExtension;
 
 internal sealed partial class ProjectRadarExtensionPage : ListPage
 {
+    private readonly CommandContextItem _refreshItem;
+    private IListItem[] _items = [];
+    private Task? _scanTask;
+    private bool _hasScanned;
     public ProjectRadarExtensionPage()
     {
         Icon = IconHelpers.FromRelativePath("Assets\\StoreLogo.png");
         Title = "Project Radar";
         Name = "Open";
+        _refreshItem = new CommandContextItem(
+            new AnonymousCommand(() => StartScan(force: true))
+            {
+                Name = "Refresh",
+                Icon = new IconInfo("\uE72C"),
+                Result = CommandResult.KeepOpen(),
+
+            })
+        {
+            RequestedShortcut = new KeyChord { Vkey = (int)VirtualKey.F5 }
+        };
     }
 
     public override IListItem[] GetItems()
     {
-        try
-        {
-            List<ProjectInfo> projects = ReadProjects().GetAwaiter().GetResult();
-
-            List<IListItem> items = new();
-            foreach (var project in projects)
-            {
-                items.Add(ToListItem(project));
-            }
-            return items.ToArray();
-        }
-        catch (Exception ex)
-        {
-            return [new ListItem(new NoOpCommand()) { Title = ex.Message }];
-        }
+        StartScan();
+        return _items;
     }
 
-    private static async Task<List<ProjectInfo>> ReadProjects()
+    private void StartScan(bool force = false)
+    {
+        if (_hasScanned && !force) return;
+        if (_scanTask?.IsCompleted == false) return;
+
+        _hasScanned = true;
+        IsLoading = true;
+        _scanTask = Task.Run(async () =>
+        {
+            try
+            {
+                ProjectInfo[] projects = await ReadProjects();
+                _items = projects.Select(ToListItem).ToArray();
+
+                if (force)
+                    new ToastStatusMessage($"{projects.Length} project{(projects.Length == 1 ? "" : "s")} loaded").Show();
+                RaiseItemsChanged();
+            }
+            catch (Exception ex)
+            {
+                _items = [new ListItem(new NoOpCommand()) { Title = ex.Message }];
+
+                if (force)
+                    new ToastStatusMessage($"Refresh failed: {ex.Message}").Show();
+            }
+            finally
+            {
+                IsLoading = false;
+            }
+        });
+    }
+
+    private static async Task<ProjectInfo[]> ReadProjects()
     {
         // TODO: add configurable setting to change path to search projects.
         string repoRoot = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "source", "repos");
         List<string> repos = ProjectScanner.ScanForProjects(repoRoot);
-        List<ProjectInfo> projects = new List<ProjectInfo>();
 
-        foreach (string repo in repos)
+        ProjectInfo[] projects = await Task.WhenAll(repos.Select(async repo =>
         {
             string name = Path.GetFileName(Path.TrimEndingDirectorySeparator(repo));
             BranchInfo branch = await GitBranchReader.ReadBranchAsync(repo);
             Ide ides = IdeDetector.Detect(repo);
-            projects.Add(new ProjectInfo(name, repo, branch, ides));
-        }
+            return new ProjectInfo(name, repo, branch, ides);
+        }));
+
         return projects;
     }
 
-    private static ListItem ToListItem(ProjectInfo project)
+    private ListItem ToListItem(ProjectInfo project)
     {
         List<Tag> tags = new List<Tag>();
         List<string> ideNames = new List<string>();
@@ -132,12 +165,22 @@ internal sealed partial class ProjectRadarExtensionPage : ListPage
                 Title = project.Name,
                 Metadata = metadata.ToArray(),
             },
-            MoreCommands = [
-                ..hasIde ? [new CommandContextItem(openFolder)  { Title = "Open Project Folder", Icon = new IconInfo("\uEC50")  }] : Array.Empty<CommandContextItem>(), 
-                new CommandContextItem(new OpenInTerminal(project.Path)),
-                ..commands.Skip(1)
-            ]
+            MoreCommands = BuildMoreCommands(project.Path, openFolder, commands)
         };
+    }
+
+    private IContextItem[] BuildMoreCommands(string path, ICommand openFolder, List<CommandContextItem> ideCommands)
+    {
+        List<IContextItem> items = new();
+        items.AddRange(ideCommands.Skip(1));
+
+        if (ideCommands.Count > 0)
+            items.Add(new CommandContextItem(openFolder) { Title = "Open Project Folder", Icon = new IconInfo("\uEC50") });
+
+        items.Add(new CommandContextItem(new OpenInTerminal(path)));
+        items.Add(_refreshItem);
+
+        return items.ToArray();
     }
 }
  
