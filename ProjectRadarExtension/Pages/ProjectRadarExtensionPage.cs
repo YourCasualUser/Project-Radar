@@ -2,26 +2,27 @@
 // The Microsoft Corporation licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for more information.
 
-using Microsoft.CommandPalette.Extensions;
+using static Microsoft.CommandPalette.Extensions.Toolkit.ColorHelpers;
 using Microsoft.CommandPalette.Extensions.Toolkit;
+using Microsoft.CommandPalette.Extensions;
+using ProjectRadarExtension.Services;
 using ProjectRadarExtension.Commands;
 using ProjectRadarExtension.Config;
 using ProjectRadarExtension.Models;
-using ProjectRadarExtension.Services;
-using System;
 using System.Collections.Generic;
-using System.IO;
-using System.Linq;
 using System.Threading.Tasks;
 using Windows.System;
-using static Microsoft.CommandPalette.Extensions.Toolkit.ColorHelpers;
+using System.Linq;
+using System.IO;
+using System;
+using ProjectRadarExtension.Filtering;
 
 namespace ProjectRadarExtension;
 
 internal sealed partial class ProjectRadarExtensionPage : ListPage
 {
     private readonly CommandContextItem _refreshItem;
-    private IListItem[] _items = [];
+    private (ProjectInfo Project, IListItem Items)[] _items = [];
     private Task? _scanTask;
     private bool _hasScanned;
     public ProjectRadarExtensionPage()
@@ -40,12 +41,26 @@ internal sealed partial class ProjectRadarExtensionPage : ListPage
         {
             RequestedShortcut = new KeyChord { Vkey = (int)VirtualKey.F5 }
         };
+
+        IdeFilter filters = new();
+        filters.PropChanged += (_, _) => RaiseItemsChanged();
+        Filters = filters;
     }
 
     public override IListItem[] GetItems()
     {
         StartScan();
-        return _items;
+
+        string? id = Filters?.CurrentFilterId;
+
+        return _items.Where(i => id switch
+        {
+            null or IdeFilter.AllId => true,
+            IdeFilter.NoneId => i.Project.Ides == Ide.None,
+            _ => Enum.TryParse(id, out Ide ide) && i.Project.Ides.HasFlag(ide),
+        })
+        .Select(i => i.Items)
+        .ToArray();
     }
 
     private void StartScan(bool force = false)
@@ -60,7 +75,7 @@ internal sealed partial class ProjectRadarExtensionPage : ListPage
             try
             {
                 ProjectInfo[] projects = await ReadProjects();
-                _items = projects.Select(ToListItem).ToArray();
+                _items = projects.Select(p => (p, (IListItem)ToListItem(p))).ToArray();
 
                 if (force)
                     new ToastStatusMessage($"{projects.Length} project{(projects.Length == 1 ? "" : "s")} loaded").Show();
@@ -68,7 +83,7 @@ internal sealed partial class ProjectRadarExtensionPage : ListPage
             }
             catch (Exception ex)
             {
-                _items = [new ListItem(new NoOpCommand()) { Title = ex.Message }];
+                _items = [(null, new ListItem(new NoOpCommand()) { Title = ex.Message })];
 
                 if (force)
                     new ToastStatusMessage($"Refresh failed: {ex.Message}").Show();
@@ -159,6 +174,7 @@ internal sealed partial class ProjectRadarExtensionPage : ListPage
         {
             Title = project.Name,
             Subtitle = project.Path,
+            Icon = hasIde ? null : new IconInfo("\uEC50"),
             Tags = tags.ToArray(),
             Details = new Details()
             {
