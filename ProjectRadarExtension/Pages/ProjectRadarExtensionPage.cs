@@ -172,9 +172,9 @@ internal sealed partial class ProjectRadarExtensionPage : ListPage
 
         return new ListItem(primary)
         {
-            Title = project.Name,
+            Title = project.Name, 
             Subtitle = project.Path,
-            Icon = hasIde ? null : new IconInfo("\uEC50"),
+            Icon = hasIde ? null : new IconInfo("\uE8B7"),
             Tags = tags.ToArray(),
             Details = new Details()
             {
