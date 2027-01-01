@@ -5,12 +5,12 @@ using System.Collections.Generic;
 
 namespace ProjectRadarExtension.Filtering;
 
-internal sealed partial class IdeFilter : Filters
+internal sealed partial class ProjectFilter : Filters
 {
     public const string AllId = "all";
     public const string NoneId = "none";
 
-    public IdeFilter()
+    public ProjectFilter()
     {
         CurrentFilterId = AllId;
     }

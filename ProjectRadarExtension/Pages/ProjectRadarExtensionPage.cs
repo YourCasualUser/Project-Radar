@@ -42,7 +42,7 @@ internal sealed partial class ProjectRadarExtensionPage : ListPage
             RequestedShortcut = new KeyChord { Vkey = (int)VirtualKey.F5 }
         };
 
-        IdeFilter filters = new();
+        ProjectFilter filters = new();
         filters.PropChanged += (_, _) => RaiseItemsChanged();
         Filters = filters;
     }
@@ -55,8 +55,8 @@ internal sealed partial class ProjectRadarExtensionPage : ListPage
 
         return _items.Where(i => id switch
         {
-            null or IdeFilter.AllId => true,
-            IdeFilter.NoneId => i.Project.Ides == Ide.None,
+            null or ProjectFilter.AllId => true,
+            ProjectFilter.NoneId => i.Project.Ides == Ide.None,
             _ => Enum.TryParse(id, out Ide ide) && i.Project.Ides.HasFlag(ide),
         })
         .Select(i => i.Items)
