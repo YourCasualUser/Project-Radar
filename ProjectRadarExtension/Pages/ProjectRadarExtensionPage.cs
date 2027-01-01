@@ -57,6 +57,8 @@ internal sealed partial class ProjectRadarExtensionPage : ListPage
         {
             null or ProjectFilter.AllId => true,
             ProjectFilter.NoneId => i.Project.Ides == Ide.None,
+            ProjectFilter.Git => i.Project.HasGit,
+            ProjectFilter.NoGit => !i.Project.HasGit,
             _ => Enum.TryParse(id, out Ide ide) && i.Project.Ides.HasFlag(ide),
         })
         .Select(i => i.Items)
@@ -170,6 +172,7 @@ internal sealed partial class ProjectRadarExtensionPage : ListPage
         bool hasIde = commands.Count > 0;
         ICommand primary = hasIde ? commands[0].Command : openFolder;
 
+        if (primary is null) return new ListItem();
         return new ListItem(primary)
         {
             Title = project.Name, 
