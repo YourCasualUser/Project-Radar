@@ -5,12 +5,14 @@ using System.Collections.Generic;
 
 namespace ProjectRadarExtension.Filtering;
 
-internal sealed partial class IdeFilter : Filters
+internal sealed partial class ProjectFilter : Filters
 {
     public const string AllId = "all";
     public const string NoneId = "none";
+    public const string Git = "git";
+    public const string NoGit = "noGit";
 
-    public IdeFilter()
+    public ProjectFilter()
     {
         CurrentFilterId = AllId;
     }
@@ -26,7 +28,13 @@ internal sealed partial class IdeFilter : Filters
         foreach (IdeMarker marker in IdeMarkers.All)
             filters.Add(new Filter() { Id = marker.Ide.ToString(), Name = marker.FullName });
 
+        filters.Add(new Separator());
         filters.Add(new Filter() { Id = NoneId, Name = "Folder" });
+
+        filters.Add(new Separator());
+        filters.Add(new Filter() { Id = Git, Name = "Git" });
+        filters.Add(new Filter() { Id = NoGit, Name = "No Git" });
+        filters.Add(new Separator());
 
         return filters.ToArray();
     }

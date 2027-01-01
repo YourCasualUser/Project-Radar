@@ -42,7 +42,7 @@ internal sealed partial class ProjectRadarExtensionPage : ListPage
             RequestedShortcut = new KeyChord { Vkey = (int)VirtualKey.F5 }
         };
 
-        IdeFilter filters = new();
+        ProjectFilter filters = new();
         filters.PropChanged += (_, _) => RaiseItemsChanged();
         Filters = filters;
     }
@@ -55,8 +55,10 @@ internal sealed partial class ProjectRadarExtensionPage : ListPage
 
         return _items.Where(i => id switch
         {
-            null or IdeFilter.AllId => true,
-            IdeFilter.NoneId => i.Project.Ides == Ide.None,
+            null or ProjectFilter.AllId => true,
+            ProjectFilter.NoneId => i.Project.Ides == Ide.None,
+            ProjectFilter.Git => i.Project.HasGit,
+            ProjectFilter.NoGit => !i.Project.HasGit,
             _ => Enum.TryParse(id, out Ide ide) && i.Project.Ides.HasFlag(ide),
         })
         .Select(i => i.Items)
@@ -170,6 +172,7 @@ internal sealed partial class ProjectRadarExtensionPage : ListPage
         bool hasIde = commands.Count > 0;
         ICommand primary = hasIde ? commands[0].Command : openFolder;
 
+        if (primary is null) return new ListItem();
         return new ListItem(primary)
         {
             Title = project.Name, 
