@@ -9,11 +9,11 @@ namespace ProjectRadarExtension.Services;
 
 internal static class GitBranchReader
 {
-    public static async Task<BranchInfo> ReadBranchAsync(string repoPath, bool includeStatus = false)
+    public static async Task<BranchInfo?> ReadBranchAsync(string repoPath, bool includeStatus = false)
     {
         string dotGit = Path.Combine(repoPath, ".git");
         if (!Directory.Exists(dotGit) && !File.Exists(dotGit))
-            return BranchInfo.Unknown;
+            return null;
 
         try
         {
@@ -43,7 +43,7 @@ internal static class GitBranchReader
                                       or InvalidDataException
                                       or InvalidOperationException)
         {
-            return BranchInfo.Unknown;
+            return null;
         }
     }
 }
