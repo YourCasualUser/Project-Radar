@@ -22,14 +22,14 @@ namespace ProjectRadarExtension;
 internal sealed partial class ProjectRadarExtensionPage : ListPage
 {
     private readonly CommandContextItem _refreshItem;
-    private (ProjectInfo Project, IListItem Items)[] _items = [];
+    private (ProjectInfo? Project, IListItem Items)[] _items = [];
     private Task? _scanTask;
     private bool _hasScanned;
     public ProjectRadarExtensionPage()
     {
         Icon = IconHelpers.FromRelativePath("Assets\\StoreLogo.png");
         Title = "Project Radar";
-        Name = "Open";
+        Name = "Open"; 
         _refreshItem = new CommandContextItem(
             new AnonymousCommand(() => StartScan(force: true))
             {
@@ -40,6 +40,13 @@ internal sealed partial class ProjectRadarExtensionPage : ListPage
             })
         {
             RequestedShortcut = new KeyChord { Vkey = (int)VirtualKey.F5 }
+        };
+
+        EmptyContent = new CommandContextItem(_refreshItem.Command!)
+        {
+            Title = "No matching projects found",
+            Subtitle = "Double-click or press Enter to refresh the list.",
+            Icon = new IconInfo("\uE721"),
         };
 
         ProjectFilter filters = new();
@@ -53,7 +60,7 @@ internal sealed partial class ProjectRadarExtensionPage : ListPage
 
         string? id = Filters?.CurrentFilterId;
 
-        return _items.Where(i => id switch
+        return _items.Where(i => i.Project is null || id switch
         {
             null or ProjectFilter.AllId => true,
             ProjectFilter.NoneId => i.Project.Ides == Ide.None,
@@ -77,11 +84,10 @@ internal sealed partial class ProjectRadarExtensionPage : ListPage
             try
             {
                 ProjectInfo[] projects = await ReadProjects();
-                _items = projects.Select(p => (p, (IListItem)ToListItem(p))).ToArray();
+                _items = projects.Select(p => ((ProjectInfo?)p, (IListItem)ToListItem(p))).ToArray();
 
                 if (force)
                     new ToastStatusMessage($"{projects.Length} project{(projects.Length == 1 ? "" : "s")} loaded").Show();
-                RaiseItemsChanged();
             }
             catch (Exception ex)
             {
@@ -92,6 +98,7 @@ internal sealed partial class ProjectRadarExtensionPage : ListPage
             }
             finally
             {
+                RaiseItemsChanged();
                 IsLoading = false;
             }
         });
@@ -106,7 +113,7 @@ internal sealed partial class ProjectRadarExtensionPage : ListPage
         ProjectInfo[] projects = await Task.WhenAll(repos.Select(async repo =>
         {
             string name = Path.GetFileName(Path.TrimEndingDirectorySeparator(repo));
-            BranchInfo branch = await GitBranchReader.ReadBranchAsync(repo);
+            BranchInfo? branch = await GitBranchReader.ReadBranchAsync(repo);
             Ide ides = IdeDetector.Detect(repo);
             return new ProjectInfo(name, repo, branch, ides);
         }));
@@ -195,6 +202,7 @@ internal sealed partial class ProjectRadarExtensionPage : ListPage
 
         if (ideCommands.Count > 0)
             items.Add(new CommandContextItem(openFolder) { Title = "Open Project Folder", Icon = new IconInfo("\uEC50") });
+        
 
         items.Add(new CommandContextItem(new OpenInTerminal(path)));
         items.Add(_refreshItem);
